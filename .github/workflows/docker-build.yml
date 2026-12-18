@@ -1,0 +1,17 @@
+name: Build Imagem Docker GLPI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Testar construção da imagem Docker
+        run: docker build -t glpi-automatizado:latest .
