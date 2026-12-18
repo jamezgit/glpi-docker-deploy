@@ -1,3 +1,6 @@
+[![Build Imagem Docker GLPI](https://github.com/jamezgit/glpi-docker-deploy/actions/workflows/docker-build.yml/badge.svg)](https://github.com/jamezgit/glpi-docker-deploy/actions/workflows/docker-build.yml)
+
+
 \# 🚀 GLPI Automated Docker Deployment
 
 
