@@ -1,22 +1,21 @@
-
 FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# 1. Instala Apache, PHP 8.3 nativo, extensões do GLPI e cliente MariaDB
+# 1. Instala Apache, PHP 8.3 nativo, jq (leitor JSON) e cliente MariaDB
 RUN apt-get update && apt-get install -y \
-    curl wget mariadb-client \
+    curl wget jq mariadb-client \
     apache2 libapache2-mod-php \
     php php-apcu php-cli php-common php-curl php-gd php-imap \
     php-ldap php-mysql php-xml php-mbstring \
     php-bcmath php-intl php-zip php-bz2 \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# 2. Busca a última versão na API do GitHub e baixa o GLPI
+# 2. Busca a última versão na API do GitHub com jq (jeito profissional!) e baixa o GLPI
 RUN DOM="github.com" \
     && API_URL="https://api.${DOM}/repos/glpi-project/glpi/releases/latest" \
     && DL_URL="https://${DOM}/glpi-project/glpi/releases/download" \
-    && GLPI_VERSION=$(curl -s -H "User-Agent: GLPI-Docker-Builder" "$API_URL" | grep -Po '"tag_name": "\K.*?(?=")') \
+    && GLPI_VERSION=$(curl -fsSL -H "User-Agent: GLPI-Docker" "$API_URL" | jq -r '.tag_name') \
     && echo "Baixando GLPI versao: $GLPI_VERSION" \
     && wget -qO- "${DL_URL}/${GLPI_VERSION}/glpi-${GLPI_VERSION}.tgz" | tar -xz -C /var/www/html/ \
     && chown -R www-data:www-data /var/www/html/glpi \
