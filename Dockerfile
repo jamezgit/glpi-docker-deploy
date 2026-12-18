@@ -14,8 +14,11 @@ RUN apt-get update && apt-get install -y \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # 2. Busca a última versão na API do GitHub e baixa o GLPI
-RUN GLPI_VERSION=$(curl --silent "https://github.com" | grep -Po '"tag_name": "\K.*?(?=")') \
-    && wget -qO- "https://github.com{GLPI_VERSION}/glpi-${GLPI_VERSION}.tgz" | tar -xz -C /var/www/html/ \
+RUN API_URL="https://github.com" \
+    && DL_BASE="https://github.com" \
+    && GLPI_VERSION=$(curl -s "$API_URL" | grep -Po '"tag_name": "\K.*?(?=")') \
+    && echo "Baixando GLPI versao: $GLPI_VERSION" \
+    && wget -qO- "$DL_BASE/${GLPI_VERSION}/glpi-${GLPI_VERSION}.tgz" | tar -xz -C /var/www/html/ \
     && chown -R www-data:www-data /var/www/html/glpi \
     && find /var/www/html/glpi -type d -exec chmod 775 {} \; \
     && find /var/www/html/glpi -type f -exec chmod 644 {} \;
